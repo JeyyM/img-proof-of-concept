@@ -2,9 +2,11 @@
 
 This folder is a course for the AVX2 screen-clip repository beside it.
 It explains the source that finds a page, the source that describes a compressed square, and the source that chooses one CRF.
+Module 15 states what the comparison sheets show, what the words mean, and why those results matter.
 It does not replace `clips/decisions.csv`, `clips/timing.csv`, or the paper.
 
-Study the presentations in number order. Each one names the module that should come first.
+Study the presentations in the order below. Read module 15 after module 13 and before the oral in module 14.
+Each one names the module that should come first.
 A later module is understandable on its own only after that prerequisite.
 
 ## Order
@@ -87,10 +89,16 @@ A later module is understandable on its own only after that prerequisite.
    - Prerequisite: 12_Choosing_One_CRF.pptx
    - Source map: `clips/analyze_qoe.py`, `clips/present_pages.py`, `clips/make_charts.py`.
 
-14. `14_Technical_Defense.pptx`
+14. `15_Findings_and_Why_They_Matter.pptx`
+   - Teaches: The comparison-clip findings, the words those numbers use, and why each result matters.
+   - Difficulty: Intermediate.
+   - Prerequisite: 13_Readings_Charts_and_Limits.pptx
+   - Source map: `clips/decisions.csv`, `clips/decisions_scenecut.csv`, `clips/damage/contrast.csv`, `clips/damage/summary.csv`, `clips/analysis/below90.csv`.
+
+15. `14_Technical_Defense.pptx`
    - Teaches: A one-minute account and the lines a panel can ask you to open.
    - Difficulty: Advanced.
-   - Prerequisite: 13_Readings_Charts_and_Limits.pptx
+   - Prerequisite: 15_Findings_and_Why_They_Matter.pptx
    - Source map: The files already cited. Plus `DEFENSE_QUESTIONS.md`.
 
 ## Also in this folder

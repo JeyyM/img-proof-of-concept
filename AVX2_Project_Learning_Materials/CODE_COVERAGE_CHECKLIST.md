@@ -88,3 +88,7 @@ The build fails if any of these is missing from the table above.
 - `clips/run_scenecut_on.py` — encode_default
 - `clips/damage_map.py` — compile_damage
 - `clips/analyze_qoe.py` — below_runs
+
+## Findings
+
+The video result is not a source function. `15_Findings_and_Why_They_Matter.pptx` reads it from `clips/decisions.csv`, `clips/decisions_scenecut.csv`, `clips/damage/contrast.csv`, `clips/damage/summary.csv`, and `clips/analysis/below90.csv`. A slide names the sheet the number came from.

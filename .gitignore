@@ -7,6 +7,9 @@
 *.raw
 src/build/damage_pairs.bin
 
+# Local copies of the files GitHub cannot store.
+Fix/
+
 # Viewer cache and clips built from the upload page.
 aside/ui/cache/
 aside/ui/built/

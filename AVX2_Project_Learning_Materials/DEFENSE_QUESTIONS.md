@@ -50,3 +50,11 @@ Answer out loud. Name the file before the number. If the number lives in a sheet
 26. Why will a new AVX2 loop in `src/` not make `build_clips.py` faster?
 27. The header of `run_system.py` says the CRF maximizes VMAF. What does the code do instead?
 28. What would you open if a panel asked for today's mean kernel time?
+
+## The findings
+
+29. Which column of `clips/decisions.csv` is the even-frame shortfall, and which two comparison clips are blank there?
+30. State the scene-cut-off comparison shortfall, then the mean that sets aside the three pages an even frame landed inside. Name those three clips.
+31. What did the settled files show about the page, and what did their size show about the even-frame sample?
+32. Scene-cut on lowers the even-frame shortfall. How many of the 22 files are still below 90?
+33. Which comparison clip has a lower page contrast drop than its opening, and which sheet holds that pair?
