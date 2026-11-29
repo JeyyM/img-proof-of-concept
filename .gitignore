@@ -5,6 +5,7 @@
 *.avi
 *.mov
 *.raw
+src/build/damage_pairs.bin
 
 # Viewer cache and clips built from the upload page.
 aside/ui/cache/

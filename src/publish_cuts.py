@@ -87,11 +87,32 @@ def read_pipe(pipe, pieces):
 
 
 def clip_paths():
-    """The eighteen lossless clips, in order."""
+    """The lossless clips, in order."""
     paths = sorted(CLIPS.glob("[0-9][0-9].mkv"))
-    if len(paths) != 18:
-        raise SystemExit(f"expected 18 clips, found {len(paths)}")
+    if not paths:
+        raise SystemExit("no clips found")
     return paths
+
+
+def saved_blocks():
+    """Cut lists already written. A clip is reused instead of decoded again."""
+    cuts_file = CLIPS / "cuts.txt"
+    if not cuts_file.exists():
+        return {}
+    blocks = {}
+    current = None
+    lines = []
+    for line in cuts_file.read_text(encoding="utf-8").splitlines():
+        if line.startswith("clip "):
+            if current is not None:
+                blocks[current] = "\n".join(lines).strip() + "\n"
+            current = line.split()[1]
+            lines = [line]
+        elif current is not None and line.strip():
+            lines.append(line)
+    if current is not None:
+        blocks[current] = "\n".join(lines).strip() + "\n"
+    return blocks
 
 
 def cuts_for(clip):
@@ -135,9 +156,17 @@ def cuts_for(clip):
 
 
 def main():
-    compile_cut_finder()
+    saved = saved_blocks()
     blocks = []
+    compiled = False
     for clip in clip_paths():
+        if clip.stem in saved:
+            blocks.append(saved[clip.stem])
+            print(f"keep {clip.stem}", flush=True)
+            continue
+        if not compiled:
+            compile_cut_finder()
+            compiled = True
         block = cuts_for(clip)
         blocks.append(block)
         print(block, end="\n")

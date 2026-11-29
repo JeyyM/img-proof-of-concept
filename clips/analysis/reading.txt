@@ -1,0 +1,63 @@
+Opening-driven CRF. Even-frame file, scene-cut off, comparison clips.
+  agenda slide: clip 01 article CRF 36 shortfall 8.11, clip 07 code-editor CRF 37 shortfall 8.26
+  empty dashboard: clip 02 code-editor CRF 37 shortfall 8.43, clip 08 rfc-body CRF 36 shortfall 9.53
+  color bars: clip 03 rfc-body CRF 31 shortfall 0.00, clip 09 spec-columns CRF 31 shortfall 0.00
+  section divider: clip 04 spec-columns CRF 36 shortfall 8.51, clip 10 spreadsheet CRF 36 shortfall 10.31
+  grid-desktop: clip 05 spreadsheet CRF 35 shortfall 7.23, clip 11 terminal-log CRF 35 shortfall 3.72
+  color squares: clip 06 terminal-log CRF 40 shortfall 15.14, clip 12 article CRF 40 shortfall 21.48
+  resolution blocks: clip 19 questions CRF 31 shortfall 0.00, clip 25 score CRF 36 shortfall 5.21
+  splash dark: clip 20 score CRF 38 shortfall 9.75, clip 26 tyne-map CRF 32 shortfall 0.00
+  white title: clip 21 tyne-map CRF 37 shortfall 7.44, clip 27 periodic-table CRF 37 shortfall 13.21
+  rtl logo: clip 22 periodic-table no file, clip 28 flowchart no file
+  expert logo: clip 23 flowchart CRF 36 shortfall 1.27, clip 29 color-mazes CRF 36 shortfall 4.77
+  two colors: clip 24 color-mazes CRF 32 shortfall 0.00, clip 30 questions CRF 35 shortfall 6.23
+
+Longest run of frames below 90. Even-frame file, comparison clips.
+  scene-cut off: mean length 19.61, inside the page on 11 of 22, overlaps the page on 6
+    clip 06: 21 frames in 1 run, longest 21 at 591-611 (overlaps)
+    clip 10: 21 frames in 1 run, longest 21 at 357-377 (overlaps)
+    clip 12: 21 frames in 1 run, longest 21 at 582-602 (overlaps)
+    clip 21: 29 frames in 4 runs, longest 26 at 477-502 (overlaps)
+    clip 25: 21 frames in 1 run, longest 21 at 240-260 (overlaps)
+    clip 26: 1 frame in 1 run, longest 1 at 287-287 (outside)
+    clip 27: 22 frames in 3 runs, longest 20 at 452-471 (inside)
+    clip 29: 22 frames in 1 run, longest 22 at 583-604 (overlaps)
+  settled file, scene-cut off: frames below 90 from 0 to 4
+  scene-cut on: mean length 16.26, inside the page on 12 of 22, overlaps the page on 5
+    clip 06: 21 frames in 1 run, longest 21 at 591-611 (overlaps)
+    clip 10: 21 frames in 1 run, longest 21 at 357-377 (overlaps)
+    clip 11: 1 frame in 1 run, longest 1 at 350-350 (inside)
+    clip 12: 21 frames in 1 run, longest 21 at 582-602 (overlaps)
+    clip 21: 23 frames in 3 runs, longest 21 at 477-497 (overlaps)
+    clip 23: 1 frame in 1 run, longest 1 at 290-290 (inside)
+    clip 24: 65 frames in 65 runs, longest 1 at 2-2 (outside)
+    clip 25: 21 frames in 1 run, longest 21 at 240-260 (overlaps)
+    clip 26: 1 frame in 1 run, longest 1 at 287-287 (outside)
+    clip 27: 22 frames in 3 runs, longest 20 at 452-471 (inside)
+  settled file, scene-cut on: frames below 90 from 0 to 7
+
+Busy squares, original local contrast at least 1024. Even-frame file, scene-cut off.
+  comparison: page higher on 16 of 24
+    clip 02: opening 227.69 (322 squares), page 161.39 (1701 squares), all-square means 9.55 and 24.30
+    clip 03: opening 184.09 (469 squares), page 124.03 (2856 squares), all-square means 12.76 and 39.66
+    clip 04: opening 247.62 (904 squares), page 162.80 (2531 squares), all-square means 23.90 and 41.62
+    clip 07: opening 271.67 (744 squares), page 167.80 (1701 squares), all-square means 28.48 and 26.52
+    clip 09: opening 184.09 (469 squares), page 55.31 (2531 squares), all-square means 12.76 and 13.30
+    clip 23: opening 218.12 (655 squares), page 216.53 (1474 squares), all-square means 15.10 and 35.77
+  boundary: page higher on 10 of 12
+    clip 14: opening 240.10 (1427 squares), page 77.80 (2531 squares), all-square means 36.41 and 18.17
+    clip 18: opening 184.01 (2029 squares), page 105.98 (1701 squares), all-square means 82.57 and 11.13
+
+Scene-cut on, mean local-contrast drop, even-frame file.
+  comparison: opening 16.9, page 87.6, page higher on 19 of 22
+    clip 04: opening 18.18, page 15.69, CRF 37
+    clip 07: opening 25.70, page 7.96, CRF 36
+    clip 09: opening 19.39, page 12.81, CRF 34
+  boundary: opening 55.6, page 62.8, page higher on 5 of 12
+    clip 13: opening 44.96, page 34.28, CRF 33
+    clip 14: opening 22.68, page 10.89, CRF 34
+    clip 15: opening 46.07, page 26.72, CRF 34
+    clip 17: opening 58.14, page 50.47, CRF 34
+    clip 18: opening 82.57, page 7.34, CRF 36
+    clip 31: opening 101.43, page 67.48, CRF 35
+    clip 33: opening 77.34, page 22.07, CRF 36

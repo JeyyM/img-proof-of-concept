@@ -192,7 +192,7 @@ def main():
             with lock:
                 done[name] = record
                 write_decisions(list(done.values()))
-            print(f"clip {name} done, {len(done)}/18, {time.perf_counter() - started:.0f}s", flush=True)
+            print(f"clip {name} done, {len(done)}/{len(metas)}, {time.perf_counter() - started:.0f}s", flush=True)
     print(f"wrote {DECISIONS}", flush=True)
 
 

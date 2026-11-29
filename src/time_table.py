@@ -4,6 +4,7 @@ The kernel clock starts after the frames are in memory. The timing table
 gets one row per kernel per clip, and it is rewritten after each clip.
 """
 
+import csv
 import subprocess
 import threading
 from pathlib import Path
@@ -88,11 +89,36 @@ def compile_clock():
 
 
 def timing_clips():
-    """The eighteen lossless clips, in clip order."""
+    """The lossless clips, in clip order."""
     clips = sorted(CLIPS.glob("[0-9][0-9].mkv"))
-    if len(clips) != 18:
-        raise SystemExit(f"expected 18 clips, found {len(clips)}")
+    if not clips:
+        raise SystemExit("no clips found")
     return clips
+
+
+def saved_timing():
+    """Rows already in the timing table, grouped by clip."""
+    path = CLIPS / "timing.csv"
+    grouped = {}
+    if not path.exists():
+        return grouped
+    with path.open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            grouped.setdefault(row["clip"], []).append(row)
+    return grouped
+
+
+def saved_checks():
+    """Kernel-check lines already written, so a kept clip is not decoded again."""
+    path = CLIPS / "timing.txt"
+    found = {}
+    if not path.exists():
+        return found
+    for line in path.read_text(encoding="utf-8").splitlines():
+        parts = line.split()
+        if len(parts) >= 3 and len(parts[0]) == 2 and parts[0].isdigit() and parts[1] == "pairs":
+            found[parts[0]] = parts[1:]
+    return found
 
 
 def pass_frames(ffmpeg, clock):
@@ -233,16 +259,17 @@ def write_timing_note(checks, rows):
     compiler = [float(row["speedup_vs_ordinary"]) for row in rows if row["method"] == "brightness_compiler_c"]
     avx_vs_compiler = [float(row["speedup_vs_compiler"]) for row in rows if row["method"] == "brightness_avx2"]
     avx_vs_ordinary = [float(row["speedup_vs_ordinary"]) for row in rows if row["method"] == "brightness_avx2"]
+    count = len({row["clip"] for row in rows})
     lines = [
-        "Clips 01 through 18. Each clip is 1920x1080, 900 frames, 899 pairs.",
+        f"{count} clips. Each clip is 1920x1080, 900 frames, 899 pairs.",
         "brightness_ordinary_c: src/brightness_c.c, compiled -O2 with the vectorizer off.",
         "brightness_compiler_c: the same source, compiled -O2 -mavx2 with the vectorizer on. GCC widened the bytes. It did not emit the SAD instruction.",
         "brightness_avx2: src/brightness_avx2.asm, assembled with nasm -f win64, 32 bytes per vpsadbw. The clock covers the sum only, after frames are in memory.",
         "One row per kernel per clip. Five passes each. The table keeps the median, and the runs are sorted.",
         "Speedup is within that clip. Ordinary C is 1.0000.",
-        f"Speedup, compiler against plain, mean of the 18 clips: {mean(compiler):.2f}x.",
-        f"Speedup, AVX2 against compiler, mean of the 18 clips: {mean(avx_vs_compiler):.2f}x.",
-        f"Speedup, AVX2 against plain, mean of the 18 clips: {mean(avx_vs_ordinary):.2f}x.",
+        f"Speedup, compiler against plain, mean of the {count} clips: {mean(compiler):.2f}x.",
+        f"Speedup, AVX2 against compiler, mean of the {count} clips: {mean(avx_vs_compiler):.2f}x.",
+        f"Speedup, AVX2 against plain, mean of the {count} clips: {mean(avx_vs_ordinary):.2f}x.",
         "Encoding time is not in this table.",
         "Kernel check, one line per clip:",
     ]
@@ -257,19 +284,31 @@ def write_timing_note(checks, rows):
 
 # Build the clock, time every clip, and save the table as each clip finishes.
 def main():
-    compile_clock()
     clips = timing_clips()
+    saved = saved_timing()
+    old_checks = saved_checks()
     finished = []
     checks = []
-    timing_file = CLIPS / "timing.csv"
+    compiled = False
     for clip in clips:
-        print(f"clip {clip.stem} of {len(clips)}", flush=True)
+        stem = clip.stem
+        if stem in saved and len(saved[stem]) == 3:
+            print(f"keep {stem}", flush=True)
+            finished.extend(saved[stem])
+            if stem in old_checks:
+                checks.append((stem, old_checks[stem]))
+            write_timing_table(finished)
+            continue
+        if not compiled:
+            compile_clock()
+            compiled = True
+        print(f"clip {stem} of {len(clips)}", flush=True)
         report = run_clock(clip)
         check_line, rows = read_clock_report(report)
-        checks.append((clip.stem, check_line))
-        finished.extend(rows_for_clip(clip.stem, rows))
+        checks.append((stem, check_line))
+        finished.extend(rows_for_clip(stem, rows))
         timing_file = write_timing_table(finished)
-        print(f"wrote {timing_file} through clip {clip.stem}", flush=True)
+        print(f"wrote {timing_file} through clip {stem}", flush=True)
     note = write_timing_note(checks, finished)
     print(f"wrote {note}")
 

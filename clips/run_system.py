@@ -425,30 +425,69 @@ def decision_row(meta, crossings, quiet_share, votes, rows):
     return record
 
 
+DECISION_FIELDS = ["clip", "group", "cuts", "easy_below_2", "settled_frames", "detail_frames"]
+for _rule in RULES:
+    for _col in ("crf", "ninth", "shortfall", "shortfall80", "bytes", "ninth_frame"):
+        DECISION_FIELDS.append(f"{_rule}_{_col}")
+
+
+def write_decisions(path, rows):
+    """Write the decision sheet without dropping rows that are not in this batch."""
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=DECISION_FIELDS, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def main():
     compile_cut_finder()
     drawn = random_frames()
     print("random frames", drawn, flush=True)
 
     decisions_path = CLIPS / "decisions.csv"
-    decisions = []
+    kept = {}
+    if decisions_path.exists():
+        with decisions_path.open(encoding="utf-8", newline="") as handle:
+            for row in csv.DictReader(handle):
+                kept[row["clip"]] = row
 
-    for meta in clip_ids():
+    order = clip_ids()
+    done = {}
+
+    def snapshot():
+        rows = []
+        for meta in order:
+            name = meta["clip"]
+            if name in done:
+                rows.append(done[name])
+            elif name in kept:
+                rows.append(kept[name])
+        if rows:
+            write_decisions(decisions_path, rows)
+
+    for meta in order:
         name = meta["clip"]
         reference = CLIPS / f"{name}.mkv"
         encode_dir = WORK / name / "encodes"
         score_dir = WORK / name / "scores"
-        print("clip", name, flush=True)
+        summary = score_dir / "summary.csv"
+        if name in kept and reference.exists() and summary.exists():
+            done[name] = kept[name]
+            print("keep", name, flush=True)
+            continue
 
+        print("clip", name, flush=True)
         crossings, quiet_share, kernel, votes = votes_for(reference, drawn)
         print(" ", kernel, "cuts", crossings, f"easy_below_2={quiet_share:.3f}", flush=True)
 
         rows = fill_ladder(reference, encode_dir, score_dir, votes)
         write_csv(score_dir / "summary.csv", rows)
 
-        decisions.append(decision_row(meta, crossings, quiet_share, votes, rows))
-        write_csv(decisions_path, decisions)  # save after every clip in case it crashes
+        done[name] = decision_row(meta, crossings, quiet_share, votes, rows)
+        snapshot()
         print("clip", name, "done", flush=True)
+
+    snapshot()
 
 
 if __name__ == "__main__":

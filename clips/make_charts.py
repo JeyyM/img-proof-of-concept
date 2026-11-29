@@ -150,14 +150,15 @@ def kernel_summary(rows):
     bars = axes[0].bar(labels, time_values, color=colors, width=0.62)
     label_bars(axes[0], bars, [f"{value:.3f} s" for value in time_values])
     axes[0].set_ylabel("Mean of median seconds")
-    axes[0].set_title("Time across all 18 clips")
+    clip_count = len({row["clip"] for row in rows})
+    axes[0].set_title(f"Time across all {clip_count} clips")
     axes[0].set_ylim(0, max(time_values) * 1.2)
 
     speedup_values = [speedups[method] for method in methods]
     bars = axes[1].bar(labels, speedup_values, color=colors, width=0.62)
     label_bars(axes[1], bars, [f"{value:.2f}x" for value in speedup_values])
     axes[1].set_ylabel("Mean speedup against ordinary C")
-    axes[1].set_title("Speedup across all 18 clips")
+    axes[1].set_title(f"Speedup across all {clip_count} clips")
     axes[1].set_ylim(0, max(speedup_values) * 1.2)
 
     for axis in axes:
@@ -200,6 +201,10 @@ def grouped_bars(axis, labels, left, right, left_name, right_name):
 
 
 def file_score(rows, filename, title):
+    rows = [
+        row for row in rows
+        if number(row, "spread_ninth") is not None and number(row, "settled_ninth") is not None
+    ]
     labels = [row["clip"] for row in rows]
     spread = [number(row, "spread_ninth") for row in rows]
     settled = [number(row, "settled_ninth") for row in rows]
@@ -216,6 +221,10 @@ def file_score(rows, filename, title):
 
 
 def file_size(rows):
+    rows = [
+        row for row in rows
+        if number(row, "spread_bytes") is not None and number(row, "settled_bytes") is not None
+    ]
     labels = [row["clip"] for row in rows]
     spread = [number(row, "spread_bytes") / 1024 for row in rows]
     settled = [number(row, "settled_bytes") / 1024 for row in rows]
