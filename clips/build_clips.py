@@ -278,26 +278,43 @@ def check_clip(easy, dense, video, start):
     }
 
 
-def show_clip(stem):
-    """Print one clip's record. Nothing is encoded and the log is not rewritten."""
+def rebuild_clip(stem):
+    """Rebuild one lossless clip from its saved page start. Other clips stay as they are."""
     stem = stem.zfill(2)
+    try:
+        number = int(stem)
+    except ValueError:
+        raise SystemExit("usage: build_clips.py [--clip 01]")
+    if not 1 <= number <= 36:
+        raise SystemExit(f"no clip {stem}")
+    _group, easy, dense = pairs()[number - 1]
+    if easy is None or dense is None:
+        raise SystemExit(f"clip {stem} is waiting on a still")
     log_path = OUT / "log.csv"
     with log_path.open(encoding="utf-8", newline="") as handle:
-        for row in csv.DictReader(handle):
-            if row["clip"] != stem:
-                continue
-            print(f"clip {row['clip']}")
-            print(f"opening {row['easy']}")
-            print(f"dense page {row['dense']}")
-            print(f"page starts at frame {row['start']} and stays for {row['hold']} frames")
-            print(f"{row['frames']} frames, status {row['status']}")
-            return
-    raise SystemExit(f"no clip {stem} in {log_path.name}")
+        rows = list(csv.DictReader(handle))
+    row = next((item for item in rows if item["clip"] == stem), None)
+    if row is None or not str(row.get("start", "")).isdigit():
+        raise SystemExit(f"no clip {stem} in {log_path.name}")
+    start = int(row["start"])
+    video = OUT / f"{stem}.mkv"
+    print(f"clip {stem}")
+    print(f"opening {row['easy']}")
+    print(f"dense page {row['dense']}")
+    print(f"page starts at frame {start} and stays for {row['hold']} frames")
+    print(f"encode {stem}")
+    encode(easy, dense, start, video)
+    checked = check_clip(easy, dense, video, start)
+    row["frames"] = checked["frames"]
+    row["bytes"] = checked["bytes"]
+    row["status"] = checked["status"]
+    write_log(log_path, rows)
+    print(f"{checked['frames']} frames, status {checked['status']}, {checked['bytes']} bytes")
 
 
 def main():
     if sys.argv[1:][:1] == ["--clip"] and len(sys.argv) == 3:
-        show_clip(sys.argv[2])
+        rebuild_clip(sys.argv[2])
         return
     if sys.argv[1:]:
         raise SystemExit("usage: build_clips.py [--clip 01]")

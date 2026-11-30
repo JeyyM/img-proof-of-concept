@@ -1,0 +1,41 @@
+flowchart TD
+    clip["Lossless 900-frame clip"]
+    spread["spread: frames 56, 168, 281, 393, 506, 618, 731, 843"]
+    settled["settled: eight frames starting eight after the first cut"]
+    cut["cut: eight frames starting on the cut"]
+    random["random: one shared list from seed 20261010"]
+    detail["detail: eight frames from the busier of frame 0 and the cut frame"]
+    ladder["First rungs: CRF 28, 32, 36, 40, 44"]
+    bracket["bracket steps by 2 until the 9th-worst sits on both sides of 90"]
+    off["Scene-cut off in encode_file: keyint 999 and scenecut 0"]
+    on["Scene-cut on in encode_default: those three flags omitted"]
+    vmaf["VMAF for every frame, both sides converted to yuv420p"]
+    vote["The eight-frame minimum is the vote"]
+    choose["choose keeps the highest CRF whose vote is still at least 90"]
+    blank["No passing rung: the CRF cell is left blank"]
+    ninth["The 9th-worst frame of all 900 is the report"]
+    short["Shortfall is max of 0 and 90 minus that score"]
+    sheets["decisions.csv and decisions_scenecut.csv"]
+
+    clip --> spread
+    clip --> settled
+    clip --> cut
+    clip --> random
+    clip --> detail
+    spread --> ladder
+    settled --> ladder
+    cut --> ladder
+    random --> ladder
+    detail --> ladder
+    ladder --> bracket
+    bracket --> off
+    bracket --> on
+    off --> vmaf
+    on --> vmaf
+    vmaf --> vote
+    vote --> choose
+    choose -->|"no rung passes"| blank
+    choose -->|"a rung passes"| ninth
+    blank --> sheets
+    ninth --> short
+    short --> sheets

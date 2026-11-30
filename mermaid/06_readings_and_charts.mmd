@@ -1,0 +1,31 @@
+flowchart TD
+    decisions["decisions.csv: scene-cut off"]
+    scenecut["decisions_scenecut.csv: scene-cut on"]
+    contrast["contrast.csv and summary.csv"]
+    timing["timing.csv"]
+    qoe["analyze_qoe.py"]
+    below["below90.csv: a run of consecutive frames under 90"]
+    busy["busy.csv: squares whose original contrast is at least 1024"]
+    opening["opening.csv"]
+    sceneContrast["scenecut_on_contrast.csv"]
+    charts["make_charts.py"]
+    kernel["Kernel time, kernel speedup, kernel summary"]
+    fileCharts["File score and file size, blanks left off the bars"]
+    means["Comparison clips and boundary clips stay in separate means"]
+
+    decisions --> qoe
+    scenecut --> qoe
+    contrast --> qoe
+    qoe --> below
+    qoe --> busy
+    qoe --> opening
+    qoe --> sceneContrast
+    timing --> charts
+    decisions --> charts
+    scenecut --> charts
+    charts --> kernel
+    charts --> fileCharts
+    below --> means
+    busy --> means
+    kernel --> means
+    fileCharts --> means

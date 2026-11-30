@@ -1,0 +1,15 @@
+flowchart TD
+    stills["Stills in images"]
+    clips["Clip wing: build_clips.py"]
+    finder["Page-finder wing: brightness sum and list_cuts"]
+    rule["CRF wing: run_system.py and run_scenecut_on.py"]
+    contrast["Contrast wing: 16 by 16 grids"]
+    reading["Reading wing: analyze_qoe.py and make_charts.py"]
+
+    stills --> clips
+    clips --> finder
+    clips --> rule
+    rule --> contrast
+    finder --> reading
+    contrast --> reading
+    rule --> reading

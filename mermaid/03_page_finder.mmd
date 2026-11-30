@@ -1,0 +1,27 @@
+flowchart TD
+    frames["Gray frames already in memory"]
+    pixel["One pixel: absolute difference of the two gray values"]
+    ordinary["Ordinary C in brightness_c.c, vectorizer off"]
+    optimized["Optimized C, the same source with the AVX2 vectorizer on"]
+    avx["Handwritten AVX2 in brightness_avx2.asm: 32 pixels, then vpsadbw"]
+    agree{"The three sums match"}
+    stop["The clock is rejected"]
+    clock["time_kernel.c: warmup once, five passes, keep the median"]
+    table["time_table.py writes timing.csv"]
+    line["list_cuts.c: cut line is 2 times the pixel count"]
+    run["A cut is the first frame of a run whose sum passes that line"]
+    publish["publish_cuts.py writes cuts.txt"]
+
+    frames --> pixel
+    pixel --> ordinary
+    pixel --> optimized
+    pixel --> avx
+    ordinary --> agree
+    optimized --> agree
+    avx --> agree
+    agree -->|mismatch| stop
+    agree -->|match| clock
+    clock --> table
+    agree -->|match| line
+    line --> run
+    run --> publish

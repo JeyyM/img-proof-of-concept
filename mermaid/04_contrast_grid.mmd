@@ -1,0 +1,31 @@
+flowchart TD
+    pair["Original gray frame and the same frame after compression"]
+    grid["16 by 16 squares: 120 across and 67 down, last 8 rows left out"]
+    ordinary["Ordinary C in damage_c.c"]
+    optimized["Optimized C, the same source with the AVX2 vectorizer on"]
+    avx["Handwritten AVX2 in damage_avx2.asm: one square, 16-byte loads"]
+    pass1["Pass 1: pixel change, and the byte sum of the square"]
+    mean["The square mean is that byte sum shifted right by 8"]
+    pass2["Pass 2: contrast is the sum of absolute deviations from the mean"]
+    drop["contrast_drop is the original contrast minus the compressed contrast"]
+    test["damage_driver.c self-test on a 32 by 16 frame"]
+    match{"The three grids match"}
+    stop["The pair is rejected"]
+    map["damage_map.py writes contrast.csv and summary.csv"]
+    present["present_pages.py draws the red sheets"]
+
+    pair --> grid
+    grid --> ordinary
+    grid --> optimized
+    grid --> avx
+    ordinary --> pass1
+    optimized --> pass1
+    avx --> pass1
+    pass1 --> mean
+    mean --> pass2
+    pass2 --> drop
+    drop --> test
+    test --> match
+    match -->|mismatch| stop
+    match -->|match| map
+    map --> present

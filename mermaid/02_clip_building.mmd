@@ -1,0 +1,29 @@
+flowchart TD
+    pictures["12 simple openings, 12 medium screens, 12 dense pages"]
+    split["Each list is split after the sixth picture"]
+    first["First half uses the first six of each list"]
+    held["Held-out half uses the next six and shares nothing"]
+    rotation["Inside a half: each simple is used twice, each medium once, each dense page three times"]
+    comparison["Comparison clips: 01 to 12 and 19 to 30"]
+    boundary["Boundary clips: 13 to 18 and 31 to 36"]
+    start["Page start is one draw from frames 180 through 700, seed 20261010"]
+    hold["The opening is held, the page covers it for 20 frames, then the opening returns"]
+    encode["build_clips.encode: libx264rgb, QP 0, preset medium, one GOP, scene-cut off"]
+    file["Lossless clip: 1920 by 1080, 30 fps, 900 frames"]
+    log["log.csv records the clip as built"]
+    alone["The brightness and contrast kernels are not called in this step"]
+
+    pictures --> split
+    split --> first
+    split --> held
+    first --> rotation
+    held --> rotation
+    rotation --> comparison
+    rotation --> boundary
+    comparison --> start
+    boundary --> start
+    start --> hold
+    hold --> encode
+    encode --> file
+    file --> log
+    encode --> alone
