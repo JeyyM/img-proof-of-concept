@@ -1,4 +1,4 @@
-"""Encode the first 10 clips as three strengths, and score those files on their own.
+"""Encode each clip as three strengths, and score those files on their own.
 
 The opening and the picture after the page use the CRF the spread-out frames
 already accepted. The 20-frame page uses the CRF the settled frames accepted.
@@ -22,7 +22,6 @@ import run_system as rs  # noqa: E402
 HERE = Path(__file__).resolve().parent
 WORK = HERE / "work"
 RESULTS = HERE / "span_results.csv"
-LIMIT = 10
 TARGET = rs.TARGET
 
 FIELDS = [
@@ -219,11 +218,11 @@ def write_results(rows):
 def main():
     log = {row["clip"]: row for row in read_rows(CLIPS / "log.csv")}
     decisions = {row["clip"]: row for row in read_rows(CLIPS / "decisions.csv")}
-    order = [row["clip"] for row in read_rows(CLIPS / "log.csv") if row["status"] == "built"][:LIMIT]
+    order = [row["clip"] for row in read_rows(CLIPS / "log.csv") if row["status"] == "built"]
     done = {}
     if RESULTS.exists():
         for row in read_rows(RESULTS):
-            if row.get("zone_ninth") or row.get("encoded") == "same":
+            if row.get("zone_ninth") or row.get("encoded") in ("same", "no-spread"):
                 done[row["clip"]] = row
 
     rows = []
@@ -241,7 +240,37 @@ def main():
         easy = decision["spread_crf"].strip()
         page = decision["settled_crf"].strip()
         if not easy or not page:
-            raise SystemExit(f"{name} is missing a CRF on the decision sheet")
+            print(f"clip {name}: no spread CRF, zone not encoded", flush=True)
+            record = {
+                "clip": name,
+                "group": meta["group"],
+                "page_start": cuts[0],
+                "page_end": cuts[1],
+                "easy_crf": easy,
+                "page_crf": page,
+                "encoded": "no-spread",
+                "spread_bytes": decision["spread_bytes"],
+                "spread_ninth": decision["spread_ninth"],
+                "spread_shortfall": decision["spread_shortfall"],
+                "settled_bytes": decision["settled_bytes"],
+                "settled_ninth": decision["settled_ninth"],
+                "settled_shortfall": decision["settled_shortfall"],
+            }
+            for key in (
+                "zone_bytes",
+                "zone_ninth",
+                "zone_ninth_frame",
+                "zone_shortfall",
+                "zone_below",
+                "page_below",
+                "outside_below",
+                "page_min",
+                "outside_min",
+            ):
+                record[key] = ""
+            rows.append(record)
+            write_results(rows)
+            continue
 
         reference = CLIPS / f"{name}.mkv"
         if not reference.exists():
