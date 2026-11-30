@@ -116,8 +116,25 @@ def saved_blocks():
     return blocks
 
 
-def cuts_for(clip):
-    """Turn one clip into gray frames and return the three cut lists."""
+def ensure_cut_finder():
+    """Compile when the executable is missing or older than its sources."""
+    sources = [
+        SRC / "brightness_c.c",
+        SRC / "brightness_avx2.asm",
+        SRC / "list_cuts.c",
+    ]
+    if CUT_FINDER.exists() and all(
+        CUT_FINDER.stat().st_mtime >= source.stat().st_mtime for source in sources
+    ):
+        return
+    compile_cut_finder()
+
+
+def cuts_for(clip, method=None):
+    """Turn one clip into gray frames and return the cut list. method runs one build."""
+    command = [str(CUT_FINDER), "1920", "1080"]
+    if method:
+        command.append(method)
     ffmpeg = subprocess.Popen(
         [
             str(FFMPEG), "-hide_banner", "-loglevel", "error",
@@ -127,7 +144,7 @@ def cuts_for(clip):
         stdout=subprocess.PIPE,
     )
     cut_finder = subprocess.Popen(
-        [str(CUT_FINDER), "1920", "1080"],
+        command,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -167,13 +184,43 @@ def saved_clip(stem):
     print(block, end="" if block.endswith("\n") else "\n")
 
 
+def run_one(stem, method):
+    """Run one build on one clip. clips/cuts.txt is not rewritten."""
+    labels = {
+        "ordinary": "Ordinary C",
+        "compiler": "Optimized C",
+        "avx2": "Handwritten AVX2",
+    }
+    stem = stem.zfill(2)
+    clip = CLIPS / f"{stem}.mkv"
+    if not clip.exists():
+        raise SystemExit(f"no clip {stem}")
+    ensure_cut_finder()
+    print(f"{labels[method]} on clip {stem}. cuts.txt is not rewritten.", flush=True)
+    block = cuts_for(clip, method)
+    lines = []
+    for line in block.splitlines():
+        if line.startswith("seconds "):
+            lines.append(f"sum {line.split()[1]} s")
+        else:
+            lines.append(line)
+    text = "\n".join(lines)
+    print(text, end="\n")
+
+
 def main():
     args = sys.argv[1:]
+    methods = {"--ordinary": "ordinary", "--compiler": "compiler", "--avx2": "avx2"}
     if args[:1] == ["--clip"] and len(args) == 2:
         saved_clip(args[1])
         return
+    if args[:1] == ["--clip"] and len(args) == 3 and args[2] in methods:
+        run_one(args[1], methods[args[2]])
+        return
     if args:
-        raise SystemExit("usage: publish_cuts.py [--clip 01]")
+        raise SystemExit(
+            "usage: publish_cuts.py [--clip 01] [--clip 01 --ordinary|--compiler|--avx2]"
+        )
     saved = saved_blocks()
     blocks = []
     compiled = False

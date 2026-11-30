@@ -124,6 +124,89 @@ def decisions():
     return [row for row in load_decisions() if row["group"] == "comparison"]
 
 
+def ensure_damage():
+    """Compile when the executable is missing or older than its sources."""
+    sources = [SRC / "damage_c.c", SRC / "damage_avx2.asm", SRC / "damage_driver.c"]
+    executable = BUILD / "damage_run.exe"
+    if executable.exists() and all(
+        executable.stat().st_mtime >= source.stat().st_mtime for source in sources
+    ):
+        return
+    compile_damage()
+
+
+def clip_pairs(stem):
+    """The harsher file's opening and dense page. Both gray frames are already saved."""
+    stem = stem.zfill(2)
+    frames = OUT / "frames"
+    pairs = (
+        ("opening", frames / f"{stem}_opening.raw", frames / f"{stem}_spaced_opening.raw"),
+        ("page", frames / f"{stem}_page.raw", frames / f"{stem}_spaced_page.raw"),
+    )
+    for _name, orig, comp in pairs:
+        if not orig.exists() or not comp.exists():
+            raise SystemExit(f"missing {orig.name} or {comp.name}")
+    return stem, pairs
+
+
+def score_pair(method, orig, comp):
+    report = subprocess.run(
+        [
+            str(BUILD / "damage_run.exe"), "--one", method,
+            str(orig), str(comp), str(WIDTH), str(HEIGHT),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    values = {}
+    for line in report.stdout.splitlines():
+        parts = line.split()
+        if len(parts) == 2:
+            values[parts[0]] = parts[1]
+    return values
+
+
+def print_score(name, values):
+    print(name)
+    print(f"squares {values['squares']}")
+    print(f"sum {float(values['seconds']):.3f} s")
+    print(f"mean drop {values['mean_drop']}")
+
+
+def run_one(stem, method):
+    """Run one contrast build on one clip's harsher file. The sheets stay as they are."""
+    labels = {
+        "ordinary": "Ordinary C",
+        "compiler": "Optimized C",
+        "avx2": "Handwritten AVX2",
+    }
+    stem, pairs = clip_pairs(stem)
+    ensure_damage()
+    print(
+        f"{labels[method]} on clip {stem}, harsher file. contrast.csv is not rewritten.",
+        flush=True,
+    )
+    for name, orig, comp in pairs:
+        print_score(name, score_pair(method, orig, comp))
+
+
+def run_clip(stem):
+    """Run all three contrast builds on one clip's harsher file. The sheets stay as they are."""
+    labels = (
+        ("ordinary", "Ordinary C"),
+        ("compiler", "Optimized C"),
+        ("avx2", "Handwritten AVX2"),
+    )
+    stem, pairs = clip_pairs(stem)
+    ensure_damage()
+    print(f"clip {stem}, harsher file. contrast.csv is not rewritten.", flush=True)
+    for method, label in labels:
+        print(label)
+        for name, orig, comp in pairs:
+            print_score(name, score_pair(method, orig, comp))
+
+
 def run_selftest():
     """Compile the three contrast builds and check the made-up picture. No sheets are written."""
     compile_damage()
@@ -140,11 +223,21 @@ def run_selftest():
 
 
 def main():
-    if sys.argv[1:] == ["--selftest"]:
+    args = sys.argv[1:]
+    methods = {"--ordinary": "ordinary", "--compiler": "compiler", "--avx2": "avx2"}
+    if args == ["--selftest"]:
         run_selftest()
         return
-    if sys.argv[1:]:
-        raise SystemExit("usage: damage_map.py [--selftest]")
+    if len(args) == 2 and args[0] == "--clip":
+        run_clip(args[1])
+        return
+    if len(args) == 3 and args[0] == "--clip" and args[2] in methods:
+        run_one(args[1], methods[args[2]])
+        return
+    if args:
+        raise SystemExit(
+            "usage: damage_map.py [--selftest] [--clip 01] [--clip 01 --ordinary|--compiler|--avx2]"
+        )
     compile_damage()
     selftest = subprocess.run(
         [str(BUILD / "damage_run.exe"), "--selftest"],
