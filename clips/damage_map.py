@@ -124,7 +124,27 @@ def decisions():
     return [row for row in load_decisions() if row["group"] == "comparison"]
 
 
+def run_selftest():
+    """Compile the three contrast builds and check the made-up picture. No sheets are written."""
+    compile_damage()
+    selftest = subprocess.run(
+        [str(BUILD / "damage_run.exe"), "--selftest"],
+        check=True,
+        capture_output=True,
+        text=True,
+        cwd=BUILD,
+    )
+    print(selftest.stdout, end="")
+    if "selftest ok" not in selftest.stdout or "mismatches 0" not in selftest.stdout:
+        raise SystemExit(selftest.stdout + selftest.stderr)
+
+
 def main():
+    if sys.argv[1:] == ["--selftest"]:
+        run_selftest()
+        return
+    if sys.argv[1:]:
+        raise SystemExit("usage: damage_map.py [--selftest]")
     compile_damage()
     selftest = subprocess.run(
         [str(BUILD / "damage_run.exe"), "--selftest"],

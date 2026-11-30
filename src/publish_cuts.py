@@ -4,6 +4,7 @@ Inputs gray frames from FFMPEG. Each block in the file names its clip.
 """
 
 import subprocess
+import sys
 import threading
 from pathlib import Path
 
@@ -155,7 +156,24 @@ def cuts_for(clip):
     return "clip " + clip.stem + "\n" + "\n".join(shown) + "\n"
 
 
+def saved_clip(stem):
+    """Print one saved cut list. clips/cuts.txt is not rewritten."""
+    stem = stem.zfill(2)
+    saved = saved_blocks()
+    block = saved.get(stem)
+    if block is None:
+        raise SystemExit(f"no saved cut list for clip {stem}")
+    print(f"saved cut list for clip {stem}. cuts.txt is not rewritten.", flush=True)
+    print(block, end="" if block.endswith("\n") else "\n")
+
+
 def main():
+    args = sys.argv[1:]
+    if args[:1] == ["--clip"] and len(args) == 2:
+        saved_clip(args[1])
+        return
+    if args:
+        raise SystemExit("usage: publish_cuts.py [--clip 01]")
     saved = saved_blocks()
     blocks = []
     compiled = False

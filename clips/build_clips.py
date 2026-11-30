@@ -11,6 +11,7 @@ The first 18 clips use the first six pictures of each kind. The second
 import csv
 import random
 import subprocess
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -277,7 +278,29 @@ def check_clip(easy, dense, video, start):
     }
 
 
+def show_clip(stem):
+    """Print one clip's record. Nothing is encoded and the log is not rewritten."""
+    stem = stem.zfill(2)
+    log_path = OUT / "log.csv"
+    with log_path.open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            if row["clip"] != stem:
+                continue
+            print(f"clip {row['clip']}")
+            print(f"opening {row['easy']}")
+            print(f"dense page {row['dense']}")
+            print(f"page starts at frame {row['start']} and stays for {row['hold']} frames")
+            print(f"{row['frames']} frames, status {row['status']}")
+            return
+    raise SystemExit(f"no clip {stem} in {log_path.name}")
+
+
 def main():
+    if sys.argv[1:][:1] == ["--clip"] and len(sys.argv) == 3:
+        show_clip(sys.argv[2])
+        return
+    if sys.argv[1:]:
+        raise SystemExit("usage: build_clips.py [--clip 01]")
     OUT.mkdir(exist_ok=True)
     log_path = OUT / "log.csv"
 

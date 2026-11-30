@@ -6,6 +6,7 @@ gets one row per kernel per clip, and it is rewritten after each clip.
 
 import csv
 import subprocess
+import sys
 import threading
 from pathlib import Path
 
@@ -282,8 +283,36 @@ def write_timing_note(checks, rows):
     return note
 
 
+def one_clip(stem):
+    """Time one clip and print the three builds. The saved timing sheet stays as it is."""
+    stem = stem.zfill(2)
+    clip = CLIPS / f"{stem}.mkv"
+    if not clip.exists():
+        raise SystemExit(f"no clip {clip.name}")
+    compile_clock()
+    print(f"one clip {stem}. The timing sheet is not changed.", flush=True)
+    report = run_clock(clip)
+    check_line, rows = read_clock_report(report)
+    if check_line is None:
+        raise SystemExit("the clock did not print a pairs line")
+    print("check", " ".join(check_line), flush=True)
+    for row in rows_for_clip(stem, rows):
+        print(
+            f"{row['method']}  median {row['median_s']} s  "
+            f"speedup vs ordinary {row['speedup_vs_ordinary']}",
+            flush=True,
+        )
+
+
 # Build the clock, time every clip, and save the table as each clip finishes.
+# python src/time_table.py --clip 01 times one clip and does not write the sheet.
 def main():
+    args = sys.argv[1:]
+    if args[:1] == ["--clip"] and len(args) == 2:
+        one_clip(args[1])
+        return
+    if args:
+        raise SystemExit("usage: time_table.py [--clip 01]")
     clips = timing_clips()
     saved = saved_timing()
     old_checks = saved_checks()
